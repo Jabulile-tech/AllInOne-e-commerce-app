@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}r/{{ subreddit }} — AllIn One{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    <i class="fa-brands fa-reddit" style="color:#ff4500;"></i>
+    r/{{ subreddit }}
+  </h1>
+  <p style="color:#666;font-size:.9rem;margin-top:.3rem;">
+    Latest posts from the <strong>r/{{ subreddit }}</strong> community
+  </p>
+</div>
+
+{% if posts %}
+  <div style="display:flex;flex-direction:column;gap:.8rem;max-width:820px;">
+    {% for post in posts %}
+      <div class="card" style="padding:1rem 1.2rem;">
+        <a href="{{ post.url }}" target="_blank" rel="noopener noreferrer"
+           style="font-size:1rem;font-weight:600;color:#222;
+                  line-height:1.4;display:block;margin-bottom:.4rem;">
+          {{ post.title }}
+        </a>
+        <div style="font-size:.8rem;color:#888;display:flex;
+                    flex-wrap:wrap;gap:.8rem;align-items:center;">
+          <span>
+            <i class="fa-solid fa-user" style="font-size:.75rem;"></i>
+            u/{{ post.author }}
+          </span>
+          <a href="{{ post.url }}" target="_blank" rel="noopener noreferrer"
+             style="color:#0077c8;">
+            <i class="fa-solid fa-arrow-up-right-from-square"
+               style="font-size:.72rem;"></i>
+            View on Reddit
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="card" style="max-width:500px;text-align:center;">
+    <i class="fa-solid fa-circle-exclamation"
+       style="font-size:2.5rem;color:#f4a523;margin-bottom:.6rem;
+              display:block;"></i>
+    <h2 style="font-size:1.1rem;">Could not load posts</h2>
+    <p style="color:#888;margin:.5rem 0 1rem;font-size:.9rem;">
+      Reddit may be temporarily unreachable. Please try again shortly.
+    </p>
+    <a href="{% url 'store:reddit_feed' %}" class="btn btn-primary">
+      <i class="fa-solid fa-rotate-right"></i> Retry
+    </a>
+  </div>
+{% endif %}
+{% endblock %}

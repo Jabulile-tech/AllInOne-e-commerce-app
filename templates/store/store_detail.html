@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ store.name }} — AllIn One{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>
+      <i class="fa-solid fa-store" style="color:#0077c8;"></i>
+      {{ store.name }}
+    </h1>
+    <p style="color:#888;font-size:.88rem;">{{ store.description }}</p>
+  </div>
+  <a href="{% url 'store:product_add' store.pk %}"
+     class="btn btn-success">
+    <i class="fa-solid fa-plus"></i> Add Product
+  </a>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden;">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:80px;">Image</th>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+        <tr>
+          <td>
+            {% if product.image %}
+              <img src="{{ product.image.url }}"
+                   alt="{{ product.name }}"
+                   style="width:56px;height:56px;object-fit:cover;
+                          border-radius:5px;">
+            {% else %}
+              <div style="width:56px;height:56px;background:#f0f2f5;
+                          border-radius:5px;display:flex;
+                          align-items:center;justify-content:center;">
+                <i class="fa-solid fa-image"
+                   style="color:#c8d0d8;font-size:1.4rem;"></i>
+              </div>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'store:product_detail' product.pk %}">
+              {{ product.name }}
+            </a>
+          </td>
+          <td>R{{ product.price }}</td>
+          <td>
+            {% if product.stock > 0 %}
+              <span style="color:#00a650;">
+                <i class="fa-solid fa-circle-check"
+                   style="font-size:.8rem;"></i>
+                {{ product.stock }}
+              </span>
+            {% else %}
+              <span style="color:#dc3545;">
+                <i class="fa-solid fa-circle-xmark"
+                   style="font-size:.8rem;"></i>
+                0
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:.4rem;">
+              <a href="{% url 'store:product_edit' product.pk %}"
+                 class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-pen"></i> Edit
+              </a>
+              <a href="{% url 'store:product_delete' product.pk %}"
+                 class="btn btn-danger btn-sm">
+                <i class="fa-solid fa-trash"></i> Delete
+              </a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="5"
+              style="text-align:center;color:#aaa;padding:2rem;">
+            <i class="fa-solid fa-box-open"
+               style="font-size:1.5rem;display:block;
+                      margin-bottom:.5rem;"></i>
+            No products yet.
+            <a href="{% url 'store:product_add' store.pk %}">
+              Add one now
+            </a>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<a href="{% url 'store:vendor_dashboard' %}" style="font-size:.88rem;">
+  <i class="fa-solid fa-arrow-left"></i> Back to dashboard
+</a>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Email Sent — AllIn One{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:3rem auto;text-align:center;">
+  <div class="card">
+    <i class="fa-solid fa-envelope-circle-check"
+       style="font-size:3.5rem;color:#0077c8;
+              display:block;margin-bottom:.8rem;"></i>
+    <h1 style="font-size:1.4rem;margin-bottom:.5rem;">Check Your Email</h1>
+    <p style="color:#555;">
+      If <strong>{{ email }}</strong> is registered with AllIn One,
+      you&rsquo;ll receive a password reset link shortly.
+    </p>
+    <p style="color:#888;font-size:.85rem;margin:.8rem 0 1.5rem;">
+      The link expires in <strong>15 minutes</strong>.
+      Check your spam folder if you don&rsquo;t see it.
+    </p>
+    <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+      <i class="fa-solid fa-right-to-bracket"></i> Back to Sign In
+    </a>
+  </div>
+</div>
+{% endblock %}

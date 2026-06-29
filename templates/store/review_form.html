@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Review {{ product.name }} — AllIn One{% endblock %}
+
+{% block content %}
+<div style="max-width:540px;margin:0 auto;">
+  <div class="card">
+    <h1 style="font-size:1.3rem;margin-bottom:.5rem;">
+      <i class="fa-solid fa-star" style="color:#f4a523;"></i>
+      Review: {{ product.name }}
+    </h1>
+
+    {% if verified %}
+      <div class="msg success" style="margin-bottom:1rem;">
+        <i class="fa-solid fa-circle-check"></i>
+        You purchased this product — your review will show as a
+        <strong>Verified Purchase</strong>.
+      </div>
+    {% else %}
+      <div class="msg warning" style="margin-bottom:1rem;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        You haven&rsquo;t purchased this product — your review will be
+        marked <strong>Unverified</strong>.
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <p class="form-error">
+              <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+            </p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <div style="display:flex;gap:.7rem;margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-paper-plane"></i> Submit Review
+        </button>
+        <a href="{% url 'store:product_detail' product.pk %}"
+           class="btn btn-secondary">
+          <i class="fa-solid fa-xmark"></i> Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

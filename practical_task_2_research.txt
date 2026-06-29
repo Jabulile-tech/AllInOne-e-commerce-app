@@ -1,0 +1,212 @@
+PRACTICAL TASK 2 — INDEPENDENT RESEARCH
+========================================
+
+
+1. THE PYTHON REQUESTS MODULE
+------------------------------
+
+The requests module is a third-party Python library that simplifies the process
+of sending HTTP requests from a Python program. Without it, you would have to use
+Python's built-in urllib module, which is low-level and requires a lot of
+boilerplate code. The requests library wraps all of that complexity behind a clean,
+readable interface.
+
+HOW IT IS USED:
+
+You install it once using pip (pip install requests) and import it at the top of
+your script. You then call functions named after the HTTP method you want to use:
+
+    import requests
+
+    # GET — retrieve data from a server
+    response = requests.get('https://api.example.com/products')
+
+    # POST — send data to create a resource
+    response = requests.post('https://api.example.com/login', json={
+        'username': 'jane',
+        'password': 'secret'
+    })
+
+    # PUT — replace a resource entirely
+    response = requests.put('https://api.example.com/products/5',
+                            json={'price': 99.99})
+
+    # DELETE — remove a resource
+    response = requests.delete('https://api.example.com/products/5')
+
+Every call returns a Response object. From it you can read:
+  - response.status_code  : the HTTP status code (200 OK, 404 Not Found, etc.)
+  - response.text         : the raw response body as a string
+  - response.json()       : the body parsed into a Python dict or list
+  - response.headers      : the response headers as a dictionary
+
+You can also attach query parameters, custom headers, authentication tokens, and
+file uploads as arguments to any of these calls. Internally, the library opens a
+network connection, formats a valid HTTP request, sends it, waits for the server's
+response, and hands you back a ready-to-use object — all in a single line of code.
+
+
+------------------------------------------------------------------------
+
+
+2. JSON AND XML DATA FORMATS
+------------------------------
+
+Both JSON and XML are text-based formats used to represent structured data in a
+way that both humans and programs can read. They are widely used to exchange data
+between a client and a server, store application configuration, and serialize
+objects for storage or transmission.
+
+
+JSON (JavaScript Object Notation)
+-----------------------------------
+JSON represents data as key-value pairs and ordered lists, using a syntax similar
+to Python dictionaries and lists:
+
+    {
+      "product": "Laptop",
+      "price": 12999.99,
+      "tags": ["electronics", "portable"],
+      "inStock": true
+    }
+
+ADVANTAGES:
+  1. Compact — less markup overhead means smaller file sizes and faster data
+     transmission over a network.
+  2. Human-readable — the structure is straightforward and easy to scan without
+     training.
+  3. Native to JavaScript — browsers parse it natively, and virtually every modern
+     programming language ships with a built-in JSON library.
+  4. Maps directly to common data structures — objects, arrays, strings, numbers,
+     and booleans translate cleanly into native types in almost every language,
+     requiring little conversion work.
+
+DISADVANTAGES:
+  1. No comments allowed — the JSON specification does not permit comments, which
+     makes configuration files harder to annotate and explain to other developers.
+  2. No built-in schema enforcement — there is no native mechanism to declare which
+     fields are required or what types they must be; external tools like JSON Schema
+     are needed to fill this gap.
+  3. Poor support for mixed content — it cannot naturally represent documents that
+     mix text with inline formatting or markup (such as a paragraph with a bold
+     word inside it).
+  4. Limited data types — JSON has no distinct date type, no binary type, and no
+     distinction between integers and floating-point numbers, so these must be
+     encoded as strings using agreed-upon conventions that can vary between systems.
+
+
+XML (eXtensible Markup Language)
+----------------------------------
+XML represents data using nested opening and closing tags, similar in appearance
+to HTML:
+
+    <product>
+      <name>Laptop</name>
+      <price>12999.99</price>
+      <tags>
+        <tag>electronics</tag>
+        <tag>portable</tag>
+      </tags>
+      <inStock>true</inStock>
+    </product>
+
+ADVANTAGES:
+  1. Schema validation — XML has mature, standardised schema languages (XSD, DTD)
+     that strictly define the required structure of a document, enabling automated
+     validation before data is processed.
+  2. Supports comments — you can annotate XML using <!-- comment --> syntax, which
+     is useful for explaining configuration files and complex document structures.
+  3. Excellent for document-like data — it can mix free text with structural markup
+     naturally (for example, a paragraph containing a bold word), making it ideal
+     for publishing, word-processing formats, and legal documents.
+  4. Namespaces — XML supports namespaces that allow multiple vocabularies to
+     coexist in one document without naming conflicts, which is important in large
+     enterprise integrations where data from different systems is combined.
+
+DISADVANTAGES:
+  1. Verbose — every value must be wrapped in both an opening and a closing tag,
+     making XML files significantly larger than equivalent JSON representations.
+  2. Harder to read and write by hand — the tag-heavy syntax becomes cluttered
+     quickly, especially when data is deeply nested.
+  3. Slower to parse — because of its size and structural complexity, XML parsers
+     typically consume more CPU time and memory than JSON parsers.
+  4. No native array type — repeating the same element tag represents a list only
+     by convention; there is no explicit array construct, which can cause ambiguity
+     when a list contains only one item.
+
+
+------------------------------------------------------------------------
+
+
+3. RESTFUL APIS
+----------------
+
+WHAT IT IS:
+
+REST (Representational State Transfer) is an architectural style — a set of design
+rules — for building networked applications. A RESTful API is a web service that
+follows these rules to expose data and operations over HTTP. Rather than designing
+custom commands or protocols, REST maps everything onto standard HTTP methods
+acting on URLs that represent resources (things like users, products, or orders).
+
+HOW IT WORKS:
+
+Each resource is given its own URL. The HTTP method used in the request determines
+what action is performed on that resource:
+
+  GET    /products       — retrieve a list of all products
+  GET    /products/7     — retrieve the single product with ID 7
+  POST   /products       — create a new product
+  PUT    /products/7     — replace product 7 with new data entirely
+  PATCH  /products/7     — update only specific fields of product 7
+  DELETE /products/7     — delete product 7
+
+The server responds with an HTTP status code (200 OK, 201 Created, 404 Not Found,
+401 Unauthorized, etc.) and usually a JSON body containing the result. A key
+principle of REST is that it is stateless — each request must carry all the
+information the server needs (such as an authentication token). The server stores
+nothing about previous requests from that client, which means any request is
+completely independent of any other.
+
+WHAT IT IS USED FOR:
+
+RESTful APIs power almost every modern web and mobile application. They allow a
+frontend (a React app, an Android app) to communicate with a backend server, let
+third-party developers build on top of a platform (payment gateways, mapping
+services, social logins), and enable separate microservices within a system to
+exchange data with each other.
+
+ADVANTAGES:
+  1. Built on existing HTTP infrastructure — no new protocols are required;
+     firewalls, caches, load balancers, and browsers all already understand HTTP,
+     so REST integrates easily into existing infrastructure.
+  2. Scales well due to statelessness — because the server holds no session state
+     between requests, any server in a cluster can handle any request without
+     needing to share memory, which makes horizontal scaling straightforward.
+  3. Uniform, self-explanatory interface — developers already understand what GET,
+     POST, PUT, and DELETE mean, so a well-designed REST API is intuitive and
+     quick to learn without much documentation.
+  4. Language and platform agnostic — any client capable of making HTTP requests
+     (Python, JavaScript, Java, Swift, a command-line tool) can consume a REST API
+     without needing special libraries or adapters.
+
+DISADVANTAGES:
+  1. Over-fetching and under-fetching — a REST endpoint returns a fixed shape of
+     data. If a client only needs two fields it still receives the full object
+     (over-fetching), or it must make several separate requests to collect related
+     data (under-fetching), which wastes bandwidth and adds latency.
+  2. No strict contract by default — unlike older protocols such as SOAP, REST has
+     no built-in standard for formally describing what an API accepts and returns.
+     Tools like OpenAPI/Swagger fill this gap, but they are optional and often
+     kept out of sync with the actual implementation.
+  3. Versioning is awkward — when the API changes in a breaking way, developers
+     must manage version prefixes in URLs (/v1/, /v2/) or use custom headers,
+     which adds long-term maintenance overhead.
+  4. Statelessness increases payload size — because every request must be entirely
+     self-contained, authentication tokens and contextual information must be
+     re-sent with every single call, adding overhead that would not exist in a
+     stateful connection.
+
+
+========================================
+END OF RESEARCH

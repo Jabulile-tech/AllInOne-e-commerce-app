@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Checkout — AllIn One{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom:1.2rem;">
+  <i class="fa-solid fa-circle-check" style="color:#00a650;"></i>
+  Checkout
+</h1>
+
+{% if errors %}
+  {% for e in errors %}
+    <div class="msg error">
+      <i class="fa-solid fa-triangle-exclamation"></i> {{ e }}
+    </div>
+  {% endfor %}
+  <a href="{% url 'store:cart' %}" class="btn btn-secondary"
+     style="margin-top:1rem;">
+    <i class="fa-solid fa-arrow-left"></i> Back to Cart
+  </a>
+{% else %}
+  <div style="display:grid;grid-template-columns:1fr 320px;
+              gap:1.5rem;align-items:start;">
+
+    <!-- Items list -->
+    <div class="card">
+      <h2 style="font-size:1.1rem;margin-bottom:1rem;">
+        <i class="fa-solid fa-list-check" style="color:#0077c8;"></i>
+        Review Your Order
+      </h2>
+      {% for item in items %}
+        <div style="display:flex;gap:1rem;align-items:center;
+                    border-bottom:1px solid #eee;padding:.8rem 0;">
+          <div style="width:64px;height:64px;flex-shrink:0;
+                      background:#f5f7fa;border-radius:6px;overflow:hidden;
+                      display:flex;align-items:center;justify-content:center;">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}"
+                   alt="{{ item.product.name }}"
+                   style="width:100%;height:100%;object-fit:cover;">
+            {% else %}
+              <i class="fa-solid fa-image"
+                 style="font-size:1.5rem;color:#c8d0d8;"></i>
+            {% endif %}
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:600;">{{ item.product.name }}</div>
+            <div style="font-size:.82rem;color:#888;">
+              <i class="fa-solid fa-layer-group"
+                 style="font-size:.75rem;"></i>
+              Qty: {{ item.quantity }}
+            </div>
+          </div>
+          <div style="font-weight:700;color:#0077c8;">
+            R{{ item.subtotal }}
+          </div>
+        </div>
+      {% endfor %}
+
+      <div style="display:flex;justify-content:space-between;
+                  font-size:.88rem;color:#666;padding-top:.8rem;">
+        <span>
+          <i class="fa-solid fa-envelope" style="color:#0077c8;"></i>
+          Invoice will be sent to
+        </span>
+        <strong>{{ user.email }}</strong>
+      </div>
+    </div>
+
+    <!-- Summary + place order -->
+    <div class="card" style="position:sticky;top:80px;">
+      <h2 style="font-size:1.1rem;margin-bottom:1rem;">
+        <i class="fa-solid fa-receipt" style="color:#0077c8;"></i>
+        Order Total
+      </h2>
+      <div style="display:flex;justify-content:space-between;
+                  font-size:.9rem;margin-bottom:.5rem;">
+        <span>Subtotal</span><span>R{{ total }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+                  font-size:.9rem;color:#888;margin-bottom:1rem;">
+        <span>
+          <i class="fa-solid fa-truck-fast" style="font-size:.85rem;"></i>
+          Delivery
+        </span>
+        <span style="color:#00a650;font-weight:600;">Free</span>
+      </div>
+      <div style="border-top:2px solid #eee;padding-top:.8rem;
+                  display:flex;justify-content:space-between;
+                  font-weight:800;font-size:1.2rem;margin-bottom:1.4rem;">
+        <span>Total</span>
+        <span style="color:#0077c8;">R{{ total }}</span>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success"
+                style="width:100%;justify-content:center;
+                       padding:.75rem;font-size:1rem;">
+          <i class="fa-solid fa-cart-shopping"></i> Place Order Now
+        </button>
+      </form>
+      <a href="{% url 'store:cart' %}" class="btn btn-secondary btn-sm"
+         style="width:100%;justify-content:center;margin-top:.6rem;">
+        <i class="fa-solid fa-arrow-left"></i> Edit Cart
+      </a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

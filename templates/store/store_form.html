@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Store — AllIn One{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:580px;margin:0 auto;">
+  <h1 style="margin-bottom:1.5rem;">
+    {% if action == 'Create' %}
+      <i class="fa-solid fa-store" style="color:#0077c8;"></i>
+    {% else %}
+      <i class="fa-solid fa-pen" style="color:#0077c8;"></i>
+    {% endif %}
+    {{ action }} Store
+  </h1>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}
+          <p class="form-error">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+          </p>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <div style="display:flex;gap:.7rem;margin-top:1rem;">
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-floppy-disk"></i> {{ action }} Store
+      </button>
+      <a href="{% url 'store:vendor_dashboard' %}"
+         class="btn btn-secondary">
+        <i class="fa-solid fa-xmark"></i> Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

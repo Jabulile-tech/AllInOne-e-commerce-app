@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Delete Store — AllIn One{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:2rem auto;">
+  <div class="card" style="text-align:center;">
+    <i class="fa-solid fa-trash"
+       style="font-size:3rem;color:#dc3545;
+              margin-bottom:.8rem;display:block;"></i>
+    <h1 style="font-size:1.3rem;">
+      Delete &ldquo;{{ store.name }}&rdquo;?
+    </h1>
+    <p style="color:#dc3545;margin:.8rem 0 1.5rem;">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      This will permanently delete the store and
+      <strong>all its products</strong>. This cannot be undone.
+    </p>
+    <form method="post"
+          style="display:flex;gap:.7rem;justify-content:center;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">
+        <i class="fa-solid fa-trash"></i> Yes, Delete Store
+      </button>
+      <a href="{% url 'store:vendor_dashboard' %}"
+         class="btn btn-secondary">
+        <i class="fa-solid fa-xmark"></i> Cancel
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}

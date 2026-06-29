@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — AllIn One{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<p style="font-size:.82rem;color:#888;margin-bottom:1rem;">
+  <a href="/"><i class="fa-solid fa-house" style="font-size:.8em;"></i> Home</a>
+  <i class="fa-solid fa-chevron-right" style="font-size:.65em;margin:0 .3rem;"></i>
+  <a href="{% url 'store:product_list' %}">Products</a>
+  <i class="fa-solid fa-chevron-right" style="font-size:.65em;margin:0 .3rem;"></i>
+  {{ product.name }}
+</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;
+            background:#fff;border-radius:10px;padding:2rem;
+            box-shadow:0 1px 6px rgba(0,0,0,.1);margin-bottom:2rem;">
+
+  <!-- Image -->
+  <div style="display:flex;align-items:center;justify-content:center;
+              background:#f5f7fa;border-radius:8px;min-height:320px;">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}"
+           style="max-width:100%;max-height:360px;
+                  object-fit:contain;border-radius:6px;">
+    {% else %}
+      <i class="fa-solid fa-image"
+         style="font-size:6rem;color:#c8d0d8;"></i>
+    {% endif %}
+  </div>
+
+  <!-- Info -->
+  <div style="display:flex;flex-direction:column;gap:.8rem;">
+    <p style="font-size:.82rem;color:#0077c8;font-weight:600;">
+      <i class="fa-solid fa-store" style="font-size:.85em;"></i>
+      {{ product.store.name }}
+    </p>
+    <h1 style="font-size:1.5rem;">{{ product.name }}</h1>
+
+    <!-- Stars -->
+    <div>
+      {% with reviews.count as rc %}
+        {% if rc %}
+          <i class="fa-solid fa-star star-filled"></i>
+          <i class="fa-solid fa-star star-filled"></i>
+          <i class="fa-solid fa-star star-filled"></i>
+          <i class="fa-solid fa-star star-filled"></i>
+          <i class="fa-solid fa-star star-filled"></i>
+          <span style="font-size:.82rem;color:#888;">
+            ({{ rc }} review{{ rc|pluralize }})
+          </span>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div style="font-size:2rem;font-weight:800;color:#0077c8;">
+      R{{ product.price }}
+    </div>
+
+    <p style="font-size:.9rem;color:#555;line-height:1.6;">
+      {{ product.description|default:"No description provided." }}
+    </p>
+
+    <p style="font-size:.85rem;">
+      <strong>Availability:</strong>
+      {% if product.stock > 0 %}
+        <span style="color:#00a650;">
+          <i class="fa-solid fa-circle-check"></i>
+          In Stock ({{ product.stock }} left)
+        </span>
+      {% else %}
+        <span style="color:#dc3545;">
+          <i class="fa-solid fa-circle-xmark"></i>
+          Out of Stock
+        </span>
+      {% endif %}
+    </p>
+
+    {% if user.is_authenticated and user.userprofile.is_buyer %}
+      {% if product.stock > 0 %}
+        <form method="post"
+              action="{% url 'store:cart_add' product.pk %}"
+              style="display:flex;gap:.7rem;align-items:center;">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="1" min="1"
+                 max="{{ product.stock }}"
+                 style="width:70px;padding:.5rem;
+                        border:1.5px solid #c8d0d8;border-radius:5px;">
+          <button type="submit" class="btn btn-success"
+                  style="padding:.55rem 1.4rem;font-size:.95rem;">
+            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+          </button>
+        </form>
+      {% else %}
+        <p style="color:#dc3545;font-weight:700;">
+          <i class="fa-solid fa-circle-xmark"></i> Out of stock
+        </p>
+      {% endif %}
+    {% elif not user.is_authenticated %}
+      <p>
+        <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          Sign in to add to cart
+        </a>
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Reviews -->
+<div class="card">
+  <div class="page-head">
+    <h2>
+      <i class="fa-solid fa-comments" style="color:#0077c8;"></i>
+      Customer Reviews
+      <span style="font-size:1rem;font-weight:400;color:#888;">
+        ({{ reviews.count }})
+      </span>
+    </h2>
+    {% if user.is_authenticated and not user_review %}
+      <a href="{% url 'store:leave_review' product.pk %}"
+         class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-pen"></i> Write a Review
+      </a>
+    {% endif %}
+  </div>
+
+  {% for review in reviews %}
+    <div style="border-bottom:1px solid #eee;padding:1rem 0;">
+      <div style="display:flex;justify-content:space-between;
+                  align-items:center;margin-bottom:.3rem;">
+        <strong>{{ review.reviewer.username }}</strong>
+        <span>
+          {% if review.verified %}
+            <span class="badge-verified">
+              <i class="fa-solid fa-check"></i> Verified Purchase
+            </span>
+          {% else %}
+            <span class="badge-unverified">Unverified</span>
+          {% endif %}
+          &nbsp;
+          <span style="font-size:.78rem;color:#999;">
+            {{ review.created_at|date:"d M Y" }}
+          </span>
+        </span>
+      </div>
+      <div>
+        {% for i in "12345" %}
+          {% if forloop.counter <= review.rating %}
+            <i class="fa-solid fa-star star-filled"></i>
+          {% else %}
+            <i class="fa-regular fa-star star-empty"></i>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if review.comment %}
+        <p style="margin-top:.4rem;font-size:.9rem;color:#444;">
+          {{ review.comment }}
+        </p>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p style="color:#888;">
+      <i class="fa-solid fa-comment-slash"></i>
+      No reviews yet. Be the first to review this product!
+    </p>
+  {% endfor %}
+</div>
+{% endblock %}

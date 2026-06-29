@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Product — AllIn One{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:600px;margin:0 auto;">
+  <h1 style="margin-bottom:1.5rem;">
+    {% if action == 'Add' %}
+      <i class="fa-solid fa-plus" style="color:#00a650;"></i>
+    {% else %}
+      <i class="fa-solid fa-pen" style="color:#0077c8;"></i>
+    {% endif %}
+    {{ action }} Product
+    {% if store %}
+      <span style="font-weight:400;font-size:1rem;color:#888;">
+        in {{ store.name }}
+      </span>
+    {% endif %}
+  </h1>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+        {% if field.name == 'image' %}
+          {% if product.image %}
+            <div style="margin-bottom:.6rem;">
+              <img src="{{ product.image.url }}" alt="Current image"
+                   style="max-height:140px;border-radius:6px;
+                          border:1px solid #ddd;">
+              <p style="font-size:.78rem;color:#888;margin-top:.3rem;">
+                <i class="fa-solid fa-circle-info"></i>
+                Upload a new image to replace the current one.
+              </p>
+            </div>
+          {% endif %}
+        {% endif %}
+
+        {{ field }}
+        {% for error in field.errors %}
+          <p class="form-error">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+          </p>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <div style="display:flex;gap:.7rem;margin-top:1rem;">
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-floppy-disk"></i> {{ action }} Product
+      </button>
+      {% if store %}
+        <a href="{% url 'store:store_detail' store.pk %}"
+           class="btn btn-secondary">
+          <i class="fa-solid fa-xmark"></i> Cancel
+        </a>
+      {% elif product %}
+        <a href="{% url 'store:store_detail' product.store.pk %}"
+           class="btn btn-secondary">
+          <i class="fa-solid fa-xmark"></i> Cancel
+        </a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

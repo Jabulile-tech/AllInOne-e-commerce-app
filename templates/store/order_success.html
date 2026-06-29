@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — AllIn One{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:620px;margin:2rem auto;text-align:center;">
+  <i class="fa-solid fa-circle-check"
+     style="font-size:4rem;color:#00a650;margin-bottom:.5rem;
+            display:block;"></i>
+  <h1 style="color:#00a650;font-size:1.8rem;">Order Confirmed!</h1>
+  <p style="color:#555;margin:.5rem 0 .2rem;">
+    Order <strong>#{{ order.pk }}</strong> &mdash;
+    {{ order.created_at|date:"d M Y, H:i" }} UTC
+  </p>
+  <p style="color:#888;font-size:.88rem;margin-bottom:1.5rem;">
+    <i class="fa-solid fa-envelope" style="color:#0077c8;"></i>
+    An invoice has been sent to
+    <strong>{{ order.buyer.email }}</strong>
+  </p>
+
+  <div style="background:#f5f7fa;border-radius:8px;
+              padding:1rem;text-align:left;">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>R{{ item.unit_price }}</td>
+            <td>R{{ item.subtotal }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3"><strong>Total</strong></td>
+          <td>
+            <strong style="color:#0077c8;">R{{ order.total }}</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <a href="{% url 'store:product_list' %}" class="btn btn-primary"
+     style="margin-top:1.5rem;padding:.65rem 2rem;font-size:1rem;">
+    <i class="fa-solid fa-bag-shopping"></i> Continue Shopping
+  </a>
+</div>
+{% endblock %}

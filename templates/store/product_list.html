@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if category_label %}{{ category_label }}{% elif query %}Search: {{ query }}{% else %}Browse Products{% endif %} — AllIn One
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    {% if category_label %}
+      <i class="fa-solid fa-tag" style="color:#0077c8;"></i>
+      {{ category_label }}
+    {% elif query %}
+      Results for &ldquo;{{ query }}&rdquo;
+    {% else %}
+      <i class="fa-solid fa-grid-2" style="color:#0077c8;"></i>
+      All Products
+    {% endif %}
+  </h1>
+  <form method="get" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+    {% if category %}
+      <input type="hidden" name="cat" value="{{ category }}">
+    {% endif %}
+    <input type="text" name="q" value="{{ query }}"
+           placeholder="Search products…"
+           style="padding:.45rem .8rem;border:1.5px solid #c8d0d8;
+                  border-radius:5px;font-size:.9rem;width:260px;">
+    <button type="submit" class="btn btn-primary btn-sm">
+      <i class="fa-solid fa-magnifying-glass"></i> Search
+    </button>
+    {% if query or category %}
+      <a href="{% url 'store:product_list' %}"
+         class="btn btn-secondary btn-sm">
+        <i class="fa-solid fa-xmark"></i> Clear
+      </a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="product-grid">
+  {% for product in products %}
+    <div class="product-card">
+      <a href="{% url 'store:product_detail' product.pk %}">
+        <div class="img-wrap">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <span class="no-img">
+              <i class="fa-solid fa-image"></i>
+            </span>
+          {% endif %}
+        </div>
+      </a>
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;
+                    align-items:center;margin-bottom:.3rem;">
+          <div class="card-store">
+            <i class="fa-solid fa-store" style="font-size:.7rem;"></i>
+            {{ product.store.name }}
+          </div>
+          <span style="font-size:.68rem;font-weight:600;color:#0077c8;
+                       background:#e8f4ff;border-radius:20px;
+                       padding:1px 7px;">
+            {{ product.get_category_display }}
+          </span>
+        </div>
+        <a href="{% url 'store:product_detail' product.pk %}"
+           class="card-title" style="color:#222;">
+          {{ product.name }}
+        </a>
+        <div style="font-size:.8rem;color:#888;">
+          <i class="fa-solid fa-boxes-stacked"
+             style="font-size:.75rem;"></i>
+          {{ product.stock }} in stock
+        </div>
+        <div class="card-price">R{{ product.price }}</div>
+      </div>
+      <div class="card-actions">
+        <a href="{% url 'store:product_detail' product.pk %}"
+           class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-eye"></i> Details
+        </a>
+        {% if user.is_authenticated and user.userprofile.is_buyer %}
+          <form method="post"
+                action="{% url 'store:cart_add' product.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-success btn-sm">
+              <i class="fa-solid fa-cart-plus"></i> Cart
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div style="grid-column:1/-1;" class="card">
+      <p>
+        <i class="fa-solid fa-circle-info" style="color:#0077c8;"></i>
+        No products found
+        {% if category_label %} in <strong>{{ category_label }}</strong>{% endif %}
+        {% if query %} for &ldquo;<strong>{{ query }}</strong>&rdquo;{% endif %}.
+      </p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-primary"
+         style="margin-top:.8rem;">Browse All</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

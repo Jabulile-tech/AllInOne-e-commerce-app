@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AllIn One{% endblock %}</title>
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #222; }
+    a { color: #0077c8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: #003f8a;
+      color: #cce0ff;
+      font-size: 0.78rem;
+      padding: 4px 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1.2rem;
+    }
+    .topbar a { color: #cce0ff; }
+    .topbar a:hover { color: #fff; text-decoration: none; }
+
+    /* ── Main nav ── */
+    .navbar {
+      background: #0077c8;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .navbar .brand {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .navbar .brand span { color: #ffe066; }
+
+    /* Search */
+    .search-bar {
+      flex: 1;
+      display: flex;
+      max-width: 620px;
+    }
+    .search-bar input {
+      flex: 1;
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 4px 0 0 4px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-bar button {
+      padding: 0 1.1rem;
+      background: #ffe066;
+      border: none;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #003f8a;
+    }
+    .search-bar button:hover { background: #ffd700; }
+
+    /* Nav actions */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .nav-actions a {
+      color: #fff;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-actions a:hover { color: #ffe066; text-decoration: none; }
+    .nav-actions .icon { font-size: 1.2rem; line-height: 1; }
+    .nav-actions .label { font-size: 0.72rem; }
+
+    .cart-btn {
+      position: relative;
+      background: #ffe066;
+      color: #003f8a !important;
+      border-radius: 6px;
+      padding: 0.35rem 0.9rem !important;
+      font-weight: 700;
+      font-size: 0.88rem !important;
+      display: flex !important;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .cart-btn:hover { background: #ffd700; color: #003f8a !important; }
+    .cart-badge {
+      position: absolute;
+      top: -7px; right: -7px;
+      background: #e63946;
+      color: #fff;
+      border-radius: 50%;
+      width: 19px; height: 19px;
+      font-size: 0.68rem;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold;
+    }
+
+    /* ── Category strip ── */
+    .cat-strip {
+      background: #005fa3;
+      padding: 0 1.5rem;
+      display: flex;
+      gap: 0;
+    }
+    .cat-strip a {
+      color: #ddeeff;
+      font-size: 0.82rem;
+      padding: 0.45rem 1rem;
+      white-space: nowrap;
+    }
+    .cat-strip a:hover {
+      background: #004a8c;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    /* ── Flash messages ── */
+    .messages-wrap { max-width: 1200px; margin: 0.8rem auto; padding: 0 1.5rem; }
+    .msg {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.65rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+    .msg.success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+    .msg.error   { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+    .msg.warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+    .msg.info    { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+
+    /* ── Page container ── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 1.2rem;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .85; text-decoration: none; }
+    .btn-primary   { background: #0077c8; color: #fff; }
+    .btn-secondary { background: #6c757d; color: #fff; }
+    .btn-danger    { background: #dc3545; color: #fff; }
+    .btn-success   { background: #00a650; color: #fff; }
+    .btn-yellow    { background: #ffe066; color: #003f8a; }
+    .btn-sm { padding: 0.3rem 0.75rem; font-size: 0.8rem; }
+
+    /* ── Product grid ── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+    .product-card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .product-card:hover {
+      box-shadow: 0 4px 18px rgba(0,0,0,.16);
+      transform: translateY(-2px);
+    }
+    .product-card .img-wrap {
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: #f5f7fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-card .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .product-card .img-wrap .no-img {
+      font-size: 3rem;
+      color: #c8d0d8;
+    }
+    .product-card .card-body {
+      padding: 0.85rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .product-card .card-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #222;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-card .card-store { font-size: 0.75rem; color: #888; }
+    .product-card .card-price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0077c8;
+      margin-top: auto;
+    }
+    .product-card .card-actions {
+      padding: 0 0.85rem 0.85rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .product-card .card-actions form,
+    .product-card .card-actions a { flex: 1; }
+    .product-card .card-actions .btn { width: 100%; justify-content: center; }
+
+    /* ── Tables ── */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid #e8ecf0; }
+    th { background: #f0f4f8; font-weight: 700; font-size: 0.85rem; color: #555; }
+    tr:hover td { background: #fafbfc; }
+
+    /* ── Forms ── */
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.55rem 0.8rem;
+      border: 1.5px solid #c8d0d8;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      transition: border-color .15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { outline: none; border-color: #0077c8; }
+    .form-error { color: #dc3545; font-size: 0.82rem; margin-top: 0.2rem; }
+
+    /* ── Page headings ── */
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+    .page-head h1 { font-size: 1.5rem; }
+
+    /* ── Stars ── */
+    .star-filled { color: #f4a523; }
+    .star-empty  { color: #c8d0d8; }
+
+    /* ── Badges ── */
+    .badge-verified   { background: #00a650; color: #fff; padding: 2px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+    .badge-unverified { background: #aaa;    color: #fff; padding: 2px 9px; border-radius: 20px; font-size: 0.72rem; }
+
+    /* ── Footer ── */
+    footer {
+      background: #003f8a;
+      color: #99bbdd;
+      text-align: center;
+      padding: 2rem 1rem;
+      margin-top: 3rem;
+      font-size: 0.82rem;
+    }
+    footer strong { color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  {% if user.is_authenticated %}
+    <span>Hi, <strong style="color:#fff">{{ user.username }}</strong></span>
+    <a href="{% url 'accounts:logout' %}">
+      <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+    </a>
+  {% else %}
+    <a href="{% url 'accounts:login' %}">
+      <i class="fa-solid fa-right-to-bracket"></i> Sign In
+    </a>
+    <a href="{% url 'accounts:register' %}">
+      <i class="fa-solid fa-user-plus"></i> Register
+    </a>
+  {% endif %}
+  <a href="{% url 'accounts:password_reset_request' %}">
+    <i class="fa-solid fa-circle-question"></i> Help
+  </a>
+</div>
+
+<!-- Main navbar -->
+<nav class="navbar">
+  <a href="/" class="brand">AllIn <span>One</span></a>
+
+  <form class="search-bar" method="get" action="{% url 'store:product_list' %}">
+    <input type="text" name="q"
+           value="{{ request.GET.q|default:'' }}"
+           placeholder="Search for products, brands and more…">
+    <button type="submit">
+      <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+  </form>
+
+  <div class="nav-actions">
+    {% if user.is_authenticated %}
+      {% if user.userprofile.is_vendor %}
+        <a href="{% url 'store:vendor_dashboard' %}">
+          <span class="icon"><i class="fa-solid fa-store"></i></span>
+          <span class="label">My Stores</span>
+        </a>
+      {% else %}
+        <a href="{% url 'store:cart' %}" class="cart-btn">
+          <i class="fa-solid fa-cart-shopping"></i> Cart
+          {% if cart_count %}
+            <span class="cart-badge">{{ cart_count }}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'accounts:login' %}">
+        <span class="icon"><i class="fa-solid fa-user"></i></span>
+        <span class="label">Sign In</span>
+      </a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- Category strip -->
+<div class="cat-strip">
+  <a href="{% url 'store:product_list' %}">All Products</a>
+  <a href="{% url 'store:product_list' %}?cat=electronics">Electronics</a>
+  <a href="{% url 'store:product_list' %}?cat=clothing">Clothing</a>
+  <a href="{% url 'store:product_list' %}?cat=home">Home &amp; Garden</a>
+  <a href="{% url 'store:product_list' %}?cat=books">Books</a>
+  <a href="{% url 'store:product_list' %}?cat=sport">Sport</a>
+  <a href="{% url 'store:product_list' %}?cat=beauty">Beauty</a>
+  <a href="{% url 'store:product_list' %}?cat=toys">Toys</a>
+  <a href="{% url 'store:reddit_feed' %}" style="color:#ff4500;">
+    <i class="fa-brands fa-reddit"></i> r/django
+  </a>
+</div>
+
+<!-- Flash messages -->
+{% if messages %}
+  <div class="messages-wrap">
+    {% for msg in messages %}
+      <div class="msg {{ msg.tags }}">
+        {% if msg.tags == 'success' %}<i class="fa-solid fa-circle-check"></i>
+        {% elif msg.tags == 'error' %}<i class="fa-solid fa-circle-xmark"></i>
+        {% elif msg.tags == 'warning' %}<i class="fa-solid fa-triangle-exclamation"></i>
+        {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+        {{ msg }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+
+<footer>
+  <strong>AllIn One</strong> &mdash; Your one-stop online marketplace.<br>
+  &copy; 2026 AllIn One. All rights reserved.
+</footer>
+</body>
+</html>

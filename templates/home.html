@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}AllIn One — Shop Everything{% endblock %}
+
+{% block content %}
+
+<!-- Hero banner -->
+<div style="background:linear-gradient(135deg,#0077c8 0%,#003f8a 100%);
+            border-radius:10px;padding:3rem 2.5rem;margin-bottom:2rem;
+            display:flex;align-items:center;justify-content:space-between;">
+  <div>
+    <h1 style="color:#fff;font-size:2.2rem;margin-bottom:.6rem;">
+      Welcome to <span style="color:#ffe066">AllIn One</span>
+    </h1>
+    <p style="color:#cce0ff;font-size:1.05rem;max-width:480px;">
+      Thousands of products from independent vendors — all in one place.
+      Shop smart, shop local.
+    </p>
+    <div style="margin-top:1.4rem;display:flex;gap:.8rem;flex-wrap:wrap;">
+      <a href="{% url 'store:product_list' %}" class="btn btn-yellow"
+         style="font-size:1rem;padding:.6rem 1.6rem;">
+        <i class="fa-solid fa-bag-shopping"></i> Shop Now
+      </a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}"
+           style="font-size:1rem;padding:.6rem 1.6rem;
+                  background:rgba(255,255,255,.15);color:#fff;
+                  border-radius:5px;font-weight:600;display:inline-flex;
+                  align-items:center;gap:.4rem;">
+          <i class="fa-solid fa-store"></i> Become a Vendor
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  <i class="fa-solid fa-bag-shopping"
+     style="font-size:8rem;color:rgba(255,255,255,.12);"></i>
+</div>
+
+<!-- Value props -->
+<div style="display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+            gap:1rem;margin-bottom:2rem;">
+  <div style="background:#fff;border-radius:8px;padding:1.2rem;
+              text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);">
+    <i class="fa-solid fa-truck-fast"
+       style="font-size:1.8rem;color:#0077c8;"></i>
+    <div style="font-size:.82rem;color:#555;margin-top:.5rem;">
+      Fast Delivery Nationwide
+    </div>
+  </div>
+  <div style="background:#fff;border-radius:8px;padding:1.2rem;
+              text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);">
+    <i class="fa-solid fa-lock"
+       style="font-size:1.8rem;color:#0077c8;"></i>
+    <div style="font-size:.82rem;color:#555;margin-top:.5rem;">
+      Secure Payments
+    </div>
+  </div>
+  <div style="background:#fff;border-radius:8px;padding:1.2rem;
+              text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);">
+    <i class="fa-solid fa-rotate-left"
+       style="font-size:1.8rem;color:#0077c8;"></i>
+    <div style="font-size:.82rem;color:#555;margin-top:.5rem;">
+      Easy Returns
+    </div>
+  </div>
+  <div style="background:#fff;border-radius:8px;padding:1.2rem;
+              text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);">
+    <i class="fa-solid fa-star"
+       style="font-size:1.8rem;color:#f4a523;"></i>
+    <div style="font-size:.82rem;color:#555;margin-top:.5rem;">
+      Verified Reviews
+    </div>
+  </div>
+</div>
+
+<!-- Latest products -->
+<div class="page-head">
+  <h2 style="font-size:1.3rem;">Latest Arrivals</h2>
+  <a href="{% url 'store:product_list' %}" style="font-size:.88rem;">
+    View all <i class="fa-solid fa-chevron-right" style="font-size:.75em;"></i>
+  </a>
+</div>
+
+<div class="product-grid">
+  {% for product in products %}
+    <div class="product-card">
+      <a href="{% url 'store:product_detail' product.pk %}">
+        <div class="img-wrap">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <span class="no-img">
+              <i class="fa-solid fa-image"></i>
+            </span>
+          {% endif %}
+        </div>
+      </a>
+      <div class="card-body">
+        <div class="card-store">{{ product.store.name }}</div>
+        <a href="{% url 'store:product_detail' product.pk %}"
+           class="card-title" style="color:#222;">
+          {{ product.name }}
+        </a>
+        <div class="card-price">R{{ product.price }}</div>
+      </div>
+      <div class="card-actions">
+        <a href="{% url 'store:product_detail' product.pk %}"
+           class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-eye"></i> View
+        </a>
+        {% if user.is_authenticated and user.userprofile.is_buyer %}
+          <form method="post"
+                action="{% url 'store:cart_add' product.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-success btn-sm">
+              <i class="fa-solid fa-cart-plus"></i> Cart
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p style="grid-column:1/-1;color:#888;">
+      No products listed yet — check back soon!
+    </p>
+  {% endfor %}
+</div>
+{% endblock %}

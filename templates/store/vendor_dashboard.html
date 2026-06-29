@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Vendor Dashboard — AllIn One{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>
+    <i class="fa-solid fa-store" style="color:#0077c8;"></i> My Stores
+  </h1>
+  <a href="{% url 'store:store_add' %}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> New Store
+  </a>
+</div>
+
+{% for store in stores %}
+  <div class="card" style="padding:0;overflow:hidden;">
+
+    <!-- Store header -->
+    <div style="background:linear-gradient(90deg,#003f8a,#0077c8);
+                padding:1rem 1.5rem;
+                display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <h2 style="color:#fff;font-size:1.15rem;">
+          <i class="fa-solid fa-store" style="margin-right:.35rem;"></i>
+          <a href="{% url 'store:store_detail' store.pk %}"
+             style="color:#fff;">{{ store.name }}</a>
+        </h2>
+        <p style="color:#cce0ff;font-size:.82rem;margin-top:.2rem;">
+          {{ store.description|default:"No description." }}
+        </p>
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <a href="{% url 'store:store_edit' store.pk %}"
+           class="btn btn-sm"
+           style="background:rgba(255,255,255,.15);color:#fff;">
+          <i class="fa-solid fa-pen"></i> Edit
+        </a>
+        <a href="{% url 'store:store_delete' store.pk %}"
+           class="btn btn-danger btn-sm">
+          <i class="fa-solid fa-trash"></i> Delete
+        </a>
+      </div>
+    </div>
+
+    <!-- Product grid inside store -->
+    <div style="padding:1.2rem;">
+      <div style="display:flex;justify-content:space-between;
+                  align-items:center;margin-bottom:.8rem;">
+        <span style="font-size:.85rem;color:#555;">
+          <i class="fa-solid fa-box" style="color:#0077c8;"></i>
+          {{ store.products.count }}
+          product{{ store.products.count|pluralize }}
+        </span>
+        <a href="{% url 'store:product_add' store.pk %}"
+           class="btn btn-success btn-sm">
+          <i class="fa-solid fa-plus"></i> Add Product
+        </a>
+      </div>
+
+      <div class="product-grid"
+           style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));">
+        {% for product in store.products.all %}
+          <div class="product-card">
+            <div class="img-wrap" style="aspect-ratio:1;">
+              {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}">
+              {% else %}
+                <span class="no-img" style="font-size:2.2rem;">
+                  <i class="fa-solid fa-image"></i>
+                </span>
+              {% endif %}
+            </div>
+            <div class="card-body" style="padding:.6rem;">
+              <div class="card-title" style="font-size:.82rem;">
+                {{ product.name }}
+              </div>
+              <div class="card-price" style="font-size:1rem;">
+                R{{ product.price }}
+              </div>
+              <div style="font-size:.72rem;color:#888;">
+                <i class="fa-solid fa-boxes-stacked"
+                   style="font-size:.7rem;"></i>
+                Stock: {{ product.stock }}
+              </div>
+            </div>
+            <div class="card-actions"
+                 style="padding:.5rem .6rem .6rem;">
+              <a href="{% url 'store:product_edit' product.pk %}"
+                 class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-pen"></i>
+              </a>
+              <a href="{% url 'store:product_delete' product.pk %}"
+                 class="btn btn-danger btn-sm">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </div>
+          </div>
+        {% empty %}
+          <p style="grid-column:1/-1;color:#aaa;font-size:.85rem;">
+            <i class="fa-solid fa-box-open"></i> No products yet.
+          </p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="card" style="text-align:center;padding:3rem;">
+    <i class="fa-solid fa-store"
+       style="font-size:4rem;color:#c8d0d8;margin-bottom:1rem;
+              display:block;"></i>
+    <h2 style="color:#555;">You don&rsquo;t have any stores yet</h2>
+    <p style="color:#888;margin:.5rem 0 1.5rem;">
+      Create your first store to start selling on AllIn One.
+    </p>
+    <a href="{% url 'store:store_add' %}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Create My First Store
+    </a>
+  </div>
+{% endfor %}
+{% endblock %}
