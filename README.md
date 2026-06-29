@@ -64,6 +64,4 @@ DB_HOST=localhost
 DB_PORT=3306
 ```
 
-## Screenshots
 
-![AllIn One eCommerce](Planning/diagrams/ecommerceClassDiagram.drawio%20(1).pdf)
